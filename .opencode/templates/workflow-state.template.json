@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "classPath": "src/main/java/example/Example.java",
+  "fullyQualifiedClassName": "example.Example",
+  "overallStatus": "IN_PROGRESS",
+  "currentMethodId": "calculate(java.math.BigDecimal)",
+  "completedMethods": [],
+  "methods": [
+    {
+      "methodId": "calculate(java.math.BigDecimal)",
+      "signature": "public BigDecimal calculate(BigDecimal amount)",
+      "status": "PENDING",
+      "testFile": null,
+      "planStatus": "PENDING",
+      "implementationStatus": "PENDING",
+      "reviewDecision": null,
+      "iteration": 0,
+      "openTodos": [],
+      "changedFiles": [],
+      "sessions": {
+        "plan": [],
+        "implement": [],
+        "review": []
+      },
+      "lastReviewSummary": null,
+      "completedAt": null
+    }
+  ],
+  "lastUpdated": "YYYY-MM-DDTHH:mm:ssZ"
+}

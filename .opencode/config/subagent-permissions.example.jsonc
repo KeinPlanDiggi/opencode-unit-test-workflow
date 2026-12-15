@@ -1,0 +1,12 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "agents": {
+    "build": {
+      "permissions": [
+        { "action": "subagent", "resource": "unit-test-planner", "effect": "allow" },
+        { "action": "subagent", "resource": "unit-test-implementer", "effect": "allow" },
+        { "action": "subagent", "resource": "unit-test-reviewer", "effect": "allow" }
+      ]
+    }
+  }
+}
