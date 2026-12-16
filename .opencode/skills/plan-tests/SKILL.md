@@ -1,5 +1,5 @@
 ---
-name: planTests
+name: plan-tests
 description: Analyzes one Java method and creates a JUnit 5 test plan as disabled, empty test methods with detailed implementation TODOs; never implements test logic.
 ---
 
