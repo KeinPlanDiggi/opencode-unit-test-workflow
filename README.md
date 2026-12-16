@@ -47,11 +47,11 @@ createUnitTests
    |
    +--> neue Session: unit-test-reviewer
            Skill: review-test-impl
-           Ergebnis: APPROVED oder NEEDS_IMPROVEMENT
+           Ergebnis: APPROVED oder NEEDS_IMPROVEMENT + Review-ToDos im Handoff
                     |
           APPROVED --+--> nächste Methode
                     |
-          NEEDS_IMPROVEMENT --> neue Implementierer-Session
+          NEEDS_IMPROVEMENT --> neue Implementierer-Session (setzt Review-ToDos um)
                                   --> neue Reviewer-Session
                                   --> Wiederholung bis APPROVED
 ```
@@ -77,7 +77,10 @@ Der tatsächliche Dateiinhalt hat Vorrang vor Statusbehauptungen. Eine Methode w
 - `performTestPlan` implementiert nur den vorliegenden Testplan. Jede verwendete Methode und Signatur wird im Projekt oder anhand der vorhandenen Bibliotheksversion verifiziert.
 - Andere fachliche Projektmethoden und Kollaboratoren werden als Blackboxes behandelt. Nicht mockbare Grenzen werden als Blocker ausgewiesen, nicht durch erfundene Mockito-Funktionen kaschiert.
 - Vor neuen Testdaten-Helpern werden vorhandene Helper gesucht und bevorzugt wiederverwendet.
-- `reviewTestImpl` implementiert keine Tests. Es darf nur konkrete Review-TODO-Kommentare ergänzen oder aktualisieren.
+- `reviewTestImpl` ist für Projektdateien vollständig read-only (übliche Build-Artefakte ausgenommen) und liefert konkrete Review-ToDos nur im strukturierten Handoff. Der Orchestrator übergibt sie dem Worker; der Ablauf wechselt Reviewer → Worker → Reviewer.
+- Der Orchestrator verwaltet nur Ablauf und Status; er ändert keine Produktions-, Test- oder Helper-Dateien und beurteilt keine Testqualität.
+- Der Reviewer führt einen echten Compile- und Testlauf aus. IntelliJ IDEA-Diagnosen werden nur dann als solche ausgewiesen, wenn eine IntelliJ-Integration oder ein Diagnoseexport tatsächlich vorliegt; Maven-/Gradle-Compiler-Ausgaben sind davon getrennt.
+- Komplexe oder wiederholt verwendete DTO-Testdaten werden über zentrale Testdaten-Helper/Factories/Fixtures erstellt; triviale Einmalwerte bleiben direkt im Test.
 - Ein roter Test aufgrund eines nachgewiesenen Fehlers in der Anwendung kann korrekt sein. Ein grüner, aber wirkungsloser Test ist nicht akzeptabel.
 - Keine Produktionsdateien werden im Workflow geändert.
 
@@ -87,6 +90,12 @@ Der tatsächliche Dateiinhalt hat Vorrang vor Statusbehauptungen. Eine Methode w
 - JUnit 5 und Mockito sollten bereits vorhanden sein; die Skills erfinden keine Dependency-Versionen und fügen ohne Auftrag keine Bibliotheken hinzu.
 - Die Agent-Profile erben das in der Session gewählte Modell. Die Qualität der Orchestrierung hängt außerdem davon ab, dass der verwendete Modell-/Provider-Eintrag in OpenCode die erforderlichen Tool-Aufrufe unterstützt.
 - Die OpenCode-Subagent-Funktion startet Child-Sessions im Hintergrund. Der Orchestrator ist angewiesen, das jeweilige Abschluss-/Idle-Ergebnis abzuwarten, bevor der nächste Workflow-Schritt startet.
+
+## Weitere Verbesserungsvorschläge
+
+- **Tool-Berechtigungen statt Prompt-Regeln:** Die Rollenregeln allein verhindern keine Tool-Aufrufe. Ergänze nach Prüfung der OpenCode-Version separate Berechtigungsprofile: Orchestrator mit Lese-/Subagent-Zugriff und eng begrenztem Status-Schreibzugriff, Reviewer ohne Schreibzugriff und Worker mit Schreibzugriff nur auf Test-/Helper-Dateien. Die bestehende Beispielkonfiguration erlaubt Subagent-Aufrufe, setzt diese Schreibgrenzen aber nicht durch.
+- **IntelliJ-Diagnose-Handoff:** Wenn IntelliJ-Diagnosen nicht direkt über eine Integration verfügbar sind, kann der Nutzer den Build-/Compiler-Output oder einen exportierten Problems-Ausschnitt an den Orchestrator geben. Dieser reicht die unveränderten Daten an den Reviewer weiter; Build-Ergebnisse dürfen nicht als IntelliJ-Inspections ausgegeben werden.
+- **Handoff-Vertrag automatisiert prüfen:** Ergänze später JSON-Schemas oder kleine Workflow-Tests für Planer-, Worker- und Reviewer-Handoffs. Damit lassen sich fehlende Review-ToDos, ungültige Entscheidungen und versehentliche `changedFiles` des read-only Reviewers früh erkennen.
 
 ## Aktuelle OpenCode-Dokumentation
 

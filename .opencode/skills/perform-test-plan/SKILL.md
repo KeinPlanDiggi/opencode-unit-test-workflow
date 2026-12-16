@@ -1,5 +1,5 @@
 ---
-name: performTestPlan
+name: perform-test-plan
 description: Implements one Java method's existing JUnit 5 test plan, verifies every used API/signature, isolates application calls as blackboxes, reuses test-data helpers, and runs the relevant tests.
 ---
 
@@ -22,13 +22,13 @@ Du änderst keine fachlichen Erwartungen eigenmächtig, erfindest keine API und 
 
 ## 2. ToDos vollständig und strikt abarbeiten
 
-- Arbeite jedes `TODO[UT:...]` aus `planTests` sowie jedes `TODO[REVIEW:...]` des Reviewers systematisch ab.
+- Arbeite jedes `TODO[UT:...]` aus `planTests` sowie jedes strukturierte Review-ToDo aus dem aktuellen Reviewer-Handoff systematisch ab. Review-ToDos werden vom Reviewer nicht in Testdateien geschrieben; verwende ihre IDs und Akzeptanzkriterien aus dem Handoff/Workflow-State.
 - Das ToDo ist die Spezifikation. Halte Szenario, Eingaben, Ausgangszustand, erwartetes Verhalten, Assertions und Mock-Grenzen ein.
 - Füge keine zusätzlichen fachlichen Szenarien hinzu, die nicht im Plan oder Review begründet sind.
 - Entferne oder verändere keinen Testfall ohne konkreten, dokumentierten Grund.
-- Wenn ein ToDo unklar, widersprüchlich oder technisch nicht umsetzbar ist, markiere es mit `TODO[BLOCKED:...]`, erläutere den Grund und erfinde keine Interpretation.
+- Wenn ein Plan- oder Review-ToDo unklar, widersprüchlich oder technisch nicht umsetzbar ist, melde es mit seiner unveränderten ID als offen bzw. blockiert, erläutere den Grund und erfinde keine Interpretation. Schreibe dafür keinen neuen Reviewer-Kommentar in die Testdatei.
 - Entferne `@Disabled` erst, wenn die jeweilige Testmethode vollständig implementiert und nicht mehr durch ein offenes ToDo blockiert ist. Entferne nicht pauschal `@Disabled` von anderen oder noch unvollständigen Methoden.
-- Lösche erledigte `TODO[UT:...]`-/`TODO[REVIEW:...]`-Kommentare erst, nachdem die beschriebene Umsetzung tatsächlich im Testcode vorhanden ist. Bewahre ungelöste Review-Punkte.
+- Entferne erledigte `TODO[UT:...]`-Kommentare erst, nachdem die beschriebene Umsetzung tatsächlich im Testcode vorhanden ist. Review-ToDos werden im Handoff/Workflow-State erledigt markiert; erzeuge oder lösche dafür keine Quellcode-Kommentare.
 
 ## 3. Jede verwendete Methode und Signatur nachweisen
 
@@ -76,8 +76,9 @@ Untersuche vor dem Erstellen neuer Testdaten zuerst die bestehende Testcodebasis
 3. Prüfe die tatsächlichen Signaturen der benötigten Helpermethoden und lese ihre Implementierung, soweit zum korrekten Aufruf erforderlich.
 4. Wiederverwende geeignete vorhandene Helperklassen bevorzugt.
 5. Wenn eine vorhandene Helperklasse sinnvoll und ohne Seiteneffekte erweitert werden kann, erweitere sie statt eine parallele Klasse anzulegen.
-6. Erstelle nur dann eine neue Helperklasse, wenn keine vorhandene geeignet ist oder eine klare Wiederverwendungslücke besteht. Halte sie zentral, thematisch passend und wiederverwendbar.
-7. Vermeide redundante Testdaten-Erstellung in mehreren Testmethoden. Primitive Literale und einfache, nur einmal benötigte Werte müssen nicht künstlich in eine neue Klasse ausgelagert werden; wiederverwendbare Domain-Objekte und komplexe Datenstrukturen gehören in Helpers.
+6. Lege DTOs und vergleichbare komplexe Request-/Response-/Domain-Testobjekte, die mehrfach oder mit vielen Feldern aufgebaut werden, in einer thematisch passenden zentralen Testdaten-Helper-/Factory-/Fixture-Klasse an. Bevorzuge vorhandene Helpers; wenn keiner passt, erstelle einen kleinen, wiederverwendbaren Helper und verifiziere seine Signaturen. Tests sollen die szenariospezifischen Abweichungen klar halten, statt Setup-Code für dasselbe DTO zu duplizieren.
+7. Erstelle nur dann eine neue Helperklasse, wenn keine vorhandene geeignet ist oder eine klare Wiederverwendungslücke besteht. Halte sie zentral, thematisch passend und wiederverwendbar.
+8. Vermeide redundante Testdaten-Erstellung in mehreren Testmethoden. Primitive Literale und einfache, nur einmal benötigte Werte müssen nicht künstlich in eine neue Klasse ausgelagert werden.
 
 Erstelle keine doppelten Factories und keine generischen Helper-Frameworks für einen einzelnen trivialen Wert. Benenne neu angelegte oder erweiterte Helperdateien im Ergebnis.
 
@@ -128,6 +129,7 @@ Gib eine Zusammenfassung und anschließend einen JSON-Block mit exakt diesem Gru
   },
   "testFiles": ["src/test/java/example/ExampleTest.java"],
   "implementedTestCases": ["UT-calculate-01"],
+  "completedReviewTodos": ["REVIEW-calculate-01"],
   "remainingTodos": [],
   "disabledTestsRemaining": [],
   "helperFilesChanged": [],
@@ -151,7 +153,7 @@ Gib eine Zusammenfassung und anschließend einen JSON-Block mit exakt diesem Gru
 
 `status` ist `IMPLEMENTED`, `PARTIAL` oder `BLOCKED`.
 
-- `IMPLEMENTED`: Alle zugewiesenen ToDos für die Zielmethode sind umgesetzt; jede fertig implementierte Methode ist nicht mehr `@Disabled`; die relevanten Tests wurden ausgeführt oder die Nichtausführbarkeit ist transparent dokumentiert.
+- `IMPLEMENTED`: Alle zugewiesenen Plan- und Review-ToDos für die Zielmethode sind umgesetzt; jede fertig implementierte Methode ist nicht mehr `@Disabled`; die relevanten Tests wurden ausgeführt oder die Nichtausführbarkeit ist transparent dokumentiert.
 - `PARTIAL`: Eindeutig umsetzbare Teile sind fertig, aber offene ToDos/Tests bleiben bestehen.
 - `BLOCKED`: Die Umsetzung ist ohne unbelegte Annahmen oder eine bewusste Architektur-/Nutzerentscheidung nicht möglich.
 
